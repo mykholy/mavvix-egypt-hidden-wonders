@@ -1,4 +1,4 @@
-import {settings,list,dir,db} from '../lib/db.mjs';
+import {settings,list,dir,db,saveSettings} from '../lib/db.mjs';
 import {initialSettings,destinations,tours,articles,faqs} from '../lib/seed.mjs';
 import {existsSync} from 'node:fs';
 import path from 'node:path';
@@ -30,4 +30,7 @@ try{
  }
  db.exec('COMMIT');
 }catch(e){db.exec('ROLLBACK');throw e;}
+// Persist new settings defaults once, without replacing client fields.
+const current=JSON.parse(db.prepare('SELECT data FROM settings WHERE id=1').get().data);
+if(!current.premium)saveSettings(settings());
 console.log(JSON.stringify({storage:dir,brand:settings().brand,added,enriched,seedCatalog:{destinations:destinations.length,tours:tours.length,journal:articles.length,faq:faqs.length},published:Object.fromEntries(['destinations','tours','journal','faq'].map(k=>[k,list(k).length]))},null,2));
