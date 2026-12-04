@@ -1,0 +1,8 @@
+node_modules
+.next
+.env*
+!.env.example
+storage/
+/storage-ci/
+/test-results/
+/playwright-report/

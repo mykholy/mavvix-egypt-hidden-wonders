@@ -1,0 +1,22 @@
+{
+  "name": "egypt-hidden-wonders",
+  "version": "3.0.1",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "seed": "node scripts/seed.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "upgrade:content": "node scripts/upgrade-content.mjs"
+  },
+  "dependencies": {
+    "next": "^16.0.10",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "lucide-react": "^0.468.0"
+  }
+}

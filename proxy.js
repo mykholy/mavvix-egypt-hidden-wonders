@@ -1,0 +1,1 @@
+import {NextResponse} from 'next/server';export function proxy(request){const h=new Headers(request.headers);const p=request.nextUrl.pathname;h.set('x-site-lang',p.startsWith('/en')||p.startsWith('/admin')?'en':'zh-Hant');return NextResponse.next({request:{headers:h}});}export const config={matcher:['/((?!_next/static|_next/image|favicon.ico|images/|media/).*)']};
