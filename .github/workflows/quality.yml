@@ -36,7 +36,17 @@ jobs:
         if: always()
         with:
           name: browser-test-results
-          path: |
-            test-results/
-            screenshots/
+          path: test-results/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-page-screenshots
+          path: screenshots/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: viewport-previews
+          path: preview/
           if-no-files-found: ignore

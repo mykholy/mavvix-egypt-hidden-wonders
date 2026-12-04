@@ -3,8 +3,12 @@ import {mkdir} from 'node:fs/promises';
 const widths=[{id:'desktop',width:1440,height:1000},{id:'tablet',width:768,height:1024},{id:'mobile',width:375,height:812}];
 async function shot(page,name){
  await page.evaluate(async()=>{await document.fonts.ready;for(const img of document.images)img.loading='eager';await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));});
+ const broken=await page.evaluate(()=>[...document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.currentSrc||i.src));
+ expect(broken,'broken images '+name).toEqual([]);
  await mkdir('screenshots',{recursive:true});
- await page.screenshot({path:'screenshots/'+name+'.png',fullPage:true,animations:'disabled',timeout:30000});
+ await mkdir('preview',{recursive:true});
+ await page.screenshot({path:'screenshots/'+name+'.jpg',type:'jpeg',quality:85,fullPage:true,animations:'disabled',timeout:30000});
+ await page.screenshot({path:'preview/'+name+'.jpg',type:'jpeg',quality:78,animations:'disabled'});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow '+name).toBeTruthy();
 }
 test.describe('visual evidence',()=>{

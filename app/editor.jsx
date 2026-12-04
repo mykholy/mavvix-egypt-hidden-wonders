@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';import {useFormStatus} from 'react-dom';import {editSettings,editContent} from './actions';
+export function LoginButton(){const {pending}=useFormStatus();return <button className="btn" disabled={pending} aria-busy={pending}>{pending?'Signing in…':'Sign in'}</button>}
 export function SaveButton(){const {pending}=useFormStatus();return <button className="btn" disabled={pending}>{pending?'Saving…':'Save changes'}</button>}
 function Field({label,value,onChange,type='text',area=false}){return <label>{label}{area?<textarea rows={4} value={value||''} onChange={e=>onChange(e.target.value)}/>:<input type={type} value={value??''} onChange={e=>onChange(e.target.value)}/>}</label>}
 function Bilingual({label,value,onChange,area=false}){return <div className="formrow"><Field label={label+' · EN'} value={value?.en} onChange={v=>onChange({...value,en:v})} area={area}/><Field label={label+' · 繁中'} value={value?.zh} onChange={v=>onChange({...value,zh:v})} area={area}/></div>}
