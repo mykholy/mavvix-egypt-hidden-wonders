@@ -1,0 +1,23 @@
+'use client';
+import {useState,useRef,useEffect} from 'react';
+import {Bold,Italic,List,ListOrdered,Heading2,Quote,Image,Search,X,Eye,PenLine,Upload} from 'lucide-react';
+import {RichText} from './rich-text';
+import {uploadMediaInline} from './actions';
+export function RichEditor({label,value='',onChange}){
+ const ref=useRef(null);const [preview,setPreview]=useState(false);
+ useEffect(()=>{if(ref.current&&ref.current.innerText!==value&&document.activeElement!==ref.current)ref.current.innerText=value||''},[value,preview]);
+ function format(prefix,suffix=''){
+  const el=ref.current;if(!el)return;el.focus();const sel=window.getSelection();let selection=sel?.toString()||'';
+  if(!sel?.rangeCount||!el.contains(sel.anchorNode)){const r=document.createRange();r.selectNodeContents(el);r.collapse(false);sel.removeAllRanges();sel.addRange(r);selection='';}
+  document.execCommand('insertText',false,prefix+(selection||'')+suffix);onChange(el.innerText);
+ }
+ const commands=[[Bold,'Bold','**','**'],[Italic,'Italic','_','_'],[Heading2,'Heading','\n\n## ',''],[List,'Bullet list','\n\n- ',''],[ListOrdered,'Numbered list','\n\n1. ',''],[Quote,'Quote','\n\n> ','']];
+ return <div className="rich-editor"><span className="field-label">{label}</span><div className="rich-toolbar" role="toolbar" aria-label={label+' formatting'}>{commands.map(([Icon,name,a,b])=><button key={name} type="button" title={name} aria-label={name} disabled={preview} onMouseDown={e=>e.preventDefault()} onClick={()=>format(a,b)}><Icon size={17}/></button>)}<button type="button" onClick={()=>setPreview(!preview)} aria-pressed={preview}>{preview?<PenLine size={16}/>:<Eye size={16}/>} {preview?'Edit':'Preview'}</button></div>{preview?<RichText value={value}/>:<div ref={ref} contentEditable="plaintext-only" suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label={label} className="rich-input" onInput={e=>onChange(e.currentTarget.innerText)} onPaste={e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));}}/>}<small className="muted">Format headings, lists, quotes and emphasis. Preview before saving.</small></div>;
+}
+export function MediaPicker({label,value,onChange,media}){
+ const dialog=useRef(null);const [q,setQ]=useState('');const [uploads,setUploads]=useState([]);const [pending,setPending]=useState(false);const [error,setError]=useState('');
+ useEffect(()=>{const receive=e=>setUploads(p=>[e.detail,...p]);window.addEventListener('ehw-media-added',receive);return()=>window.removeEventListener('ehw-media-added',receive)},[]);
+ const items=[...uploads,...media].filter((x,i,a)=>a.findIndex(v=>v.url===x.url)===i).filter(x=>!q||x.name.toLowerCase().includes(q.toLowerCase()));
+ async function upload(e){const file=e.target.files?.[0];if(!file)return;setPending(true);setError('');try{const fd=new FormData();fd.set('file',file);const result=await uploadMediaInline(fd);if(!result.ok)throw Error(result.error);window.dispatchEvent(new CustomEvent('ehw-media-added',{detail:result.media}));onChange(result.media.url);dialog.current.close();}catch(e){setError(e.message||'Upload failed');}finally{setPending(false);}}
+ return <div className="media-field"><span className="field-label">{label}</span><div className="media-selection">{value?<img src={value} alt={label+' preview'}/>:<div className="media-placeholder"><Image size={28}/></div>}<div><button type="button" className="secondary" onClick={()=>{setQ('');dialog.current.showModal()}}><Image size={17}/>Choose from media</button>{label==='Logo'&&value&&<button type="button" className="secondary" onClick={()=>onChange('')}>Remove logo</button>}</div></div><dialog ref={dialog} className="media-dialog"><div className="media-dialog-head"><div><strong>Media library</strong><p>Choose an existing image or upload a new one.</p></div><button type="button" aria-label="Close media library" className="secondary" onClick={()=>dialog.current.close()}><X size={18}/></button></div><div className="media-tools"><label><Search size={17}/><input aria-label="Search media" placeholder="Search images" value={q} onChange={e=>setQ(e.target.value)}/></label><label className="secondary upload-choice"><Upload size={16}/>{pending?'Uploading…':'Upload image'}<input aria-label="Upload image" type="file" accept="image/jpeg,image/png,image/webp" disabled={pending} onChange={upload}/></label></div>{error&&<p role="alert" className="error">{error}</p>}<div className="media-grid">{items.map(m=><button type="button" key={m.url} aria-pressed={value===m.url} onClick={()=>{onChange(m.url);dialog.current.close()}}><img src={m.url} alt="" loading="lazy"/><span>{m.name}</span></button>)}</div>{!items.length&&<p>No matching images.</p>}</dialog></div>;
+}
