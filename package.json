@@ -9,9 +9,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "seed": "node scripts/seed.mjs",
+    "seed": "node --env-file-if-exists=.env scripts/seed.mjs",
     "test": "node --test scripts/*.test.mjs",
-    "upgrade:content": "node scripts/upgrade-content.mjs"
+    "upgrade:content": "node --env-file-if-exists=.env scripts/upgrade-content.mjs",
+    "deploy:forge": "bash deploy/forge.sh",
+    "env:generate": "node scripts/bootstrap-env.mjs"
   },
   "dependencies": {
     "next": "^16.0.10",

@@ -1,0 +1,1 @@
+module.exports={apps:[{name:process.env.EHW_APP_NAME||'egypt-hidden-wonders',cwd:__dirname,script:require.resolve('next/dist/bin/next'),args:['start','--hostname','127.0.0.1','--port',String(process.env.EHW_PORT||8014)],instances:1,exec_mode:'fork',autorestart:true,min_uptime:5000,max_restarts:10,kill_timeout:10000,env:{NODE_ENV:'production',NEXT_TELEMETRY_DISABLED:'1'}}]};

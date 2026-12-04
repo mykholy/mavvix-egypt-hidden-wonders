@@ -15,7 +15,7 @@ npm run seed
 npm test
 npm run dev
 ```
-Visit `http://localhost:3000/zh`, `/en`, and `/admin`. There is no default usable password. Set both secrets before logging in. The database initializes idempotently on first use. `npm run seed` uses the default `storage` directory unless DATA_DIR is exported; Next.js automatically loads `.env` but the standalone seed script does not. To use a custom path, export DATA_DIR before seed or let Next.js initialize it.
+Visit `http://localhost:3000/zh`, `/en`, and `/admin`. There is no default usable password. Set both secrets before logging in. The database initializes idempotently on first use. `npm run seed` now loads `.env` and applies versioned additive content.
 
 ## Production deployment (single Linux server)
 
@@ -63,6 +63,10 @@ The v2 gallery page derives its photos from published content, and each detail p
 
 ## V3 quality checks
 Run `npm run upgrade:content` after backing up an existing SQLite database. Inquiry references are added on initialization. For browser tests, set the environment as in `.github/workflows/quality.yml`, install `@playwright/test@1.56.1` without saving, install Chromium, run `npm run build`, then `npx playwright test --config=playwright.config.mjs`. The workflow checks both desktop and mobile; it is not evidence of a passing browser run until GitHub Actions completes.
+
+## Automated Forge deployment
+
+See [deploy/README.md](deploy/README.md) and `deploy/forge.sh` for the automated release flow. The following historical runbook explains host prerequisites.
 
 ## Forge deployment runbook
 
