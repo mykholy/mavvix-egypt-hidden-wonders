@@ -1,0 +1,38 @@
+name: Quality gate
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: CI-Only-Password-1234
+      SESSION_SECRET: ci-test-secret-not-for-production-123456789
+      SITE_URL: http://127.0.0.1:3000
+      DATA_DIR: ./storage-ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require application source
+        run: test -f package.json || { echo 'Application source has not been imported'; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - name: Install browser test runner
+        run: npm install --no-save --package-lock=false @playwright/test@1.56.1 && npx playwright install --with-deps chromium
+      - name: Run desktop and mobile tests
+        run: npx playwright test --config=playwright.config.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-test-results
+          path: test-results/
+          if-no-files-found: ignore
