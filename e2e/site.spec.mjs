@@ -41,6 +41,7 @@ test('booking inquiry reaches the authenticated admin',async({page})=>{
  await page.reload();
  await expect(lead.getByLabel('Status',{exact:true})).toHaveValue('quoted');
  await expect(lead.getByLabel('Internal notes')).toHaveValue('CI verified quote');
+ await expect(page).toHaveURL(new RegExp('q='+reference));
  await page.getByRole('button',{name:'Sign out'}).click();
  await expect(page.getByRole('heading',{name:'Welcome back.'})).toBeVisible();
  await page.goto('/admin/inquiries');
