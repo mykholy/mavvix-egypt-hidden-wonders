@@ -58,3 +58,42 @@ jobs:
           name: viewport-previews
           path: preview/
           if-no-files-found: ignore
+
+  deployment-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      EHW_SITE_URL: https://example.invalid
+      EHW_PORT: '18014'
+      EHW_APP_NAME: ehw-ci-smoke
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: First deployment and automatic credential creation
+        run: |
+          echo "EHW_DATA_DIR=$RUNNER_TEMP/ehw-data" >> "$GITHUB_ENV"
+          echo "EHW_STATE_DIR=$RUNNER_TEMP/ehw-state" >> "$GITHUB_ENV"
+          echo "PM2_HOME=$RUNNER_TEMP/ehw-pm2" >> "$GITHUB_ENV"
+      - name: Deploy and validate seeded content
+        run: |
+          bash deploy/forge.sh
+          test "$(stat -c %a .env)" = 600
+          sha256sum .env > "$RUNNER_TEMP/env.sha"
+          node --env-file=.env --input-type=module -e 'import {DatabaseSync} from "node:sqlite";import assert from "node:assert/strict";const db=new DatabaseSync(process.env.DATA_DIR+"/site.sqlite");for(const [kind,count] of Object.entries({destinations:21,tours:21,journal:18,faq:9}))assert.equal(db.prepare("SELECT COUNT(*) AS n FROM content WHERE kind=?").get(kind).n,count);db.prepare("UPDATE settings SET data=json_set(data, ?, ?) WHERE id=1").run("$.brand","CI preserved brand");db.prepare("INSERT INTO inquiries(name,email,contact,travel_date,guests,tour,message,locale,reference) VALUES(?,?,?,?,?,?,?,?,?)").run("CI only","ci@example.invalid","","2099-01-01",2,"","CI data","en","EHW-123456ABCDEF");db.close();'
+      - name: Redeploy and verify existing database and credentials
+        run: |
+          bash deploy/forge.sh
+          sha256sum -c "$RUNNER_TEMP/env.sha"
+          node --env-file=.env --input-type=module -e 'import {DatabaseSync} from "node:sqlite";import assert from "node:assert/strict";import {readdirSync} from "node:fs";import path from "node:path";const db=new DatabaseSync(process.env.DATA_DIR+"/site.sqlite");assert.equal(JSON.parse(db.prepare("SELECT data FROM settings WHERE id=1").get().data).brand,"CI preserved brand");assert.equal(db.prepare("SELECT COUNT(*) AS n FROM inquiries WHERE reference=?").get("EHW-123456ABCDEF").n,1);db.close();const root=path.join(process.env.EHW_STATE_DIR,"backups");const entries=readdirSync(root);assert.ok(entries.length);const copy=new DatabaseSync(path.join(root,entries[0],"site.sqlite"),{readOnly:true});assert.equal(copy.prepare("PRAGMA integrity_check").get().integrity_check,"ok");assert.equal(copy.prepare("SELECT COUNT(*) AS n FROM inquiries").get().n,1);copy.close();'
+          curl --fail --silent --show-error http://127.0.0.1:18014/zh -o /dev/null
+      - name: Stop test process and clean private test environment
+        if: always()
+        run: |
+          if [ -x "$RUNNER_TEMP/ehw-state/tools/node_modules/.bin/pm2" ]; then
+            "$RUNNER_TEMP/ehw-state/tools/node_modules/.bin/pm2" kill || true
+          elif command -v pm2 >/dev/null; then
+            pm2 kill || true
+          fi
+          rm -f .env

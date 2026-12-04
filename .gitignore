@@ -6,3 +6,5 @@ storage/
 /storage-ci/
 /test-results/
 /playwright-report/
+/screenshots/
+/preview/

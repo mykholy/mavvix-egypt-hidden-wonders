@@ -18,10 +18,11 @@ export DATA_DIR EHW_PORT="$PORT" EHW_APP_NAME="$APP_NAME" NEXT_TELEMETRY_DISABLE
 export BACKUP_ROOT="$STATE/backups"
 mkdir -p "$DATA_DIR/media"
 chmod 700 "$DATA_DIR" "$DATA_DIR/media"
-if command -v pm2 >/dev/null 2>&1; then PM2="$(command -v pm2)"; else
+if command -v pm2 >/dev/null 2>&1; then PM2="$(command -v pm2)"; elif [ -x "$STATE/tools/node_modules/.bin/pm2" ]; then PM2="$STATE/tools/node_modules/.bin/pm2"; else
  npm install --prefix "$STATE/tools" --no-audit --no-fund pm2
  PM2="$STATE/tools/node_modules/.bin/pm2"
 fi
+"$PM2" ping >/dev/null
 PREVIOUS="$("$PM2" jlist | node -e 'let s="";process.stdin.on("data",x=>s+=x);process.stdin.on("end",()=>{const p=JSON.parse(s).find(x=>x.name===process.env.EHW_APP_NAME);if(p)process.stdout.write(p.pm2_env.pm_cwd||"")})')"
 REV="$(git rev-parse --short=12 HEAD)"
 RELEASE="$(mktemp -d "$STATE/releases/$REV-XXXXXX")"
