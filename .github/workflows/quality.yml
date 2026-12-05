@@ -27,6 +27,7 @@ jobs:
       - name: Check deployment scripts and seed
         run: |
           bash -n deploy/forge.sh
+          find e2e scripts lib -name '*.mjs' -print0 | xargs -0 -n1 node --check
           node --check scripts/bootstrap-env.mjs
           node --check scripts/backup.mjs
           npm run seed
