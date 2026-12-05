@@ -1,4 +1,4 @@
-import Link from 'next/link';import {notFound} from 'next/navigation';import {ArrowUpRight,ArrowRight,Compass,MapPin,Clock,Instagram,Menu,MessageCircle,Mail,Globe,Mountain,CheckCircle2,Camera,CalendarDays,BookOpen,Route,ShieldCheck,Search,CarFront,Hotel,Plane,Map,GraduationCap} from 'lucide-react';import {settings,list,get} from '../../../lib/db.mjs';import {submitInquiry} from '../../actions';import {Gallery} from '../../gallery';import {InquiryButton} from '../../inquiry-button';
+import Link from 'next/link';import {notFound} from 'next/navigation';import {ArrowUpRight,ArrowRight,Compass,MapPin,Clock,Instagram,Menu,MessageCircle,Mail,Globe,Mountain,CheckCircle2,Camera,CalendarDays,BookOpen,Route,ShieldCheck,Search,CarFront,Hotel,Plane,GraduationCap} from 'lucide-react';import {settings,list,get} from '../../../lib/db.mjs';import {submitInquiry} from '../../actions';import {Gallery} from '../../gallery';import {InquiryButton} from '../../inquiry-button';
 import {HeroSlider,TripPlanner,SocialLinks} from '../../premium-ui';
 import {RichText} from '../../rich-text';
 export const dynamic='force-dynamic';export const runtime='nodejs';
