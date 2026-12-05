@@ -81,7 +81,7 @@ jobs:
           bash deploy/forge.sh
           test "$(stat -c %a .env)" = 600
           sha256sum .env > "$RUNNER_TEMP/env.sha"
-          node --env-file=.env --input-type=module -e 'import {DatabaseSync} from "node:sqlite";import assert from "node:assert/strict";const db=new DatabaseSync(process.env.DATA_DIR+"/site.sqlite");for(const [kind,count] of Object.entries({destinations:21,tours:21,journal:18,faq:9}))assert.equal(db.prepare("SELECT COUNT(*) AS n FROM content WHERE kind=?").get(kind).n,count);db.prepare("UPDATE settings SET data=json_set(data, ?, ?) WHERE id=1").run("$.brand","CI preserved brand");db.prepare("INSERT INTO inquiries(name,email,contact,travel_date,guests,tour,message,locale,reference) VALUES(?,?,?,?,?,?,?,?,?)").run("CI only","ci@example.invalid","","2099-01-01",2,"","CI data","en","EHW-123456ABCDEF");db.close();'
+          node --env-file=.env --input-type=module -e 'import {DatabaseSync} from "node:sqlite";import assert from "node:assert/strict";const db=new DatabaseSync(process.env.DATA_DIR+"/site.sqlite");for(const [kind,count] of Object.entries({destinations:22,tours:22,journal:24,faq:11}))assert.equal(db.prepare("SELECT COUNT(*) AS n FROM content WHERE kind=?").get(kind).n,count);db.prepare("UPDATE settings SET data=json_set(data, ?, ?) WHERE id=1").run("$.brand","CI preserved brand");db.prepare("INSERT INTO inquiries(name,email,contact,travel_date,guests,tour,message,locale,reference) VALUES(?,?,?,?,?,?,?,?,?)").run("CI only","ci@example.invalid","","2099-01-01",2,"","CI data","en","EHW-123456ABCDEF");db.close();'
       - name: Redeploy and verify existing database and credentials
         run: |
           bash deploy/forge.sh

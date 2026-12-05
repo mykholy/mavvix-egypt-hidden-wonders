@@ -1,10 +1,11 @@
 import {test,expect} from '@playwright/test';
 import {randomUUID} from 'node:crypto';
 for(const locale of ['en','zh'])test(`${locale}: public pages and responsive bounds`,async({page})=>{
- for(const route of ['', '/tours','/destinations','/journal','/gallery','/tours/giza-day','/contact','/about','/faq','/privacy','/custom','/destinations/giza','/journal/giza-guide']){
+ for(const route of ['', '/tours','/destinations','/journal','/gallery','/tours/giza-day','/contact','/about','/faq','/privacy','/custom','/destinations/giza','/journal/giza-guide','/destinations/grand-egyptian-museum','/journal/ankh-symbol']){
   const r=await page.goto(`/${locale}${route}`);expect(r.status()).toBe(200);
   await expect(page.locator('h1').first()).toBeVisible();
-  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',new RegExp('/'+locale+(route||'')+'
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',new RegExp('/'+locale+route+'$'));
+  await expect(page.locator('footer')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang',locale==='en'?'en':'zh-Hant');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBeTruthy();
  }
